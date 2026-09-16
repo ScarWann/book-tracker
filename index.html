@@ -8,14 +8,61 @@
     </head>
     <body>
         <!-- Шапка з назвою застосунку й швидкою навігацією -->
+        <header>
+            <h1>Книжковий трекер</h1>
+            <nav>
+                <a href="#book-addition">Додати книгу</a>
+                <a href="#book-list">Список книг</a>
+            </nav>
+        </header>
 
-        <!-- Форма додавання книги -->
-         
-        <!-- Список книг -->
-         
-        <!-- Блок статистики -->
+        <main>
+            <!-- Форма додавання книги -->
+            <section id="book-addition">
+                <h2>Додати книгу</h2>
+                <label for="book-input">Додати книгу</label>
+                <input type="text" id="book-input" name="book-name">
+            </section>
 
-        <!-- Підвал -->
+            <!-- Список книг -->
+            <section id="book-list">
+                <h2>Мої книги</h2>
+                <article>
+                    <img src="" alt="Король у жовтому"> 
+                    <h3>Король у жовтому</h3>
+                    <p>Роберт Чемберс</p> 
+                </article>
+
+                <article>
+                    <img src="" alt="Книга 2"> 
+                    <h3>Книга 2</h3>
+                    <p>Автор 2</p> 
+                </article>
+
+                <article>
+                    <img src="" alt="Книга 3"> 
+                    <h3>Книга 3</h3>
+                    <p>Автор 3</p> 
+                </article>
+            </section>
+
+            <!-- Блок статистики -->
+            <aside id="book-stats">
+                <h2>Статистика</h2>
+                <p>Прочитано книг за рік: 2</p>
+                <p>Середня кількість сторінок на день: 8</p>
+            </aside>
+
+            <footer>
+                <h2>Про проєкт</h2>
+                <p><b>Автор</b> Келюх Олексій</p>
+                <p><b>Github</b> <a href="https://github.com/ScarWann/book-tracker">ScarWann</a></p>
+                <p><b>2026</b></p>
+            </footer>
+        </main>
+         
+         
+
         <script src="js/app.js"></script>
     </body>
 </html>
