@@ -1,0 +1,148 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    background-color: #FAF8F5;
+    color: #3E2723;
+}
+
+header {
+    background-color: #5D4037; 
+    color: #FDFBF7;
+    padding: 1.5rem 2rem;
+    border-bottom: 4px solid #3E2723;
+}
+
+header h1 {
+    font-size: 2rem;
+    margin: 0 0 1rem 0;
+    color: #FDFBF7;
+}
+
+header nav a {
+    color: #D7CCC8;
+    text-decoration: none;
+    margin-right: 1.5rem;
+    font-weight: bold;
+    font-family: sans-serif;
+}
+
+header nav a:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+main {
+    max-width: 900px;
+    margin: 0 auto; 
+    padding: 2rem 1rem;
+}
+
+section {
+    margin-bottom: 3rem; 
+}
+
+section h2 {
+    color: #4E342E;
+    border-bottom: 2px solid #D7CCC8;
+    padding-bottom: 0.5rem;
+}
+
+#book-addition label {
+    display: block;        
+    margin-bottom: 6px;    
+    font-weight: bold;
+    color: #5D4037;
+}
+
+#book-addition input {
+    padding: 0.5rem;
+    border: 1px solid #BCAAA4;
+    border-radius: 4px;
+    width: 100%;
+    max-width: 400px;
+    font-family: inherit;
+}
+
+.card {
+    background-color: #FFFFFF;
+    padding: 1.25rem;
+    border-radius: 6px;
+    box-shadow: 0 4px 6px rgba(93, 64, 55, 0.1);
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+}
+
+.card img {
+    width: 120px;
+    height: 160px;
+    object-fit: cover;
+    background-color: #EFEBE9;
+    border: 1px solid #D7CCC8;
+    border-radius: 4px;
+    display: block;
+}
+
+.card-content h3 {
+    margin: 0 0 0.5rem 0;
+    color: #5D4037;
+    font-size: 1.4rem;
+}
+
+.card-content p {
+    margin: 0;
+    color: #6D4C41;
+}
+
+aside#book-stats {
+    background-color: #EFECE5; 
+    padding: 1.5rem;
+    border-left: 5px solid #8D6E63;
+    border-radius: 6px;
+    margin-bottom: 3rem;
+}
+
+aside#book-stats h2 {
+    margin-top: 0;
+    color: #4E342E;
+}
+
+footer {
+    font-size: 0.85rem; 
+    padding: 2rem 0;
+    color: #795548; 
+    border-top: 1px solid #D7CCC8;
+    text-align: center;
+    font-family: sans-serif;
+}
+
+footer h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+}
+
+footer p {
+    margin: 0.2rem 0;
+}
+
+footer a {
+    color: #5D4037;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
