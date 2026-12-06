@@ -9,6 +9,7 @@ body {
 }
 
 body {
+    margin: 0;
     font-family: 'Georgia', 'Times New Roman', serif;
     font-size: 1rem;
     line-height: 1.6;
@@ -65,13 +66,31 @@ section h2 {
     color: #5D4037;
 }
 
-#book-addition input {
+#book-addition input,
+#book-addition select {
     padding: 0.5rem;
     border: 1px solid #BCAAA4;
     border-radius: 4px;
     width: 100%;
     max-width: 400px;
     font-family: inherit;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+#book-addition button {
+    padding: 0.6rem 1.25rem;
+    background-color: #5D4037;
+    color: #FDFBF7;
+    border: none;
+    border-radius: 4px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#book-addition button:hover {
+    background-color: #3E2723;
 }
 
 .card {
@@ -102,7 +121,7 @@ section h2 {
 }
 
 .card-content p {
-    margin: 0;
+    margin: 0 0 0.35rem 0;
     color: #6D4C41;
 }
 
