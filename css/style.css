@@ -183,6 +183,17 @@ section h2 {
     font-size: 0.95rem;
 }
 
+.card-status-select {
+    margin-top: 0.5rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--border-warm);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    background-color: var(--bg-paper);
+    color: var(--text-main);
+}
+
 .book-status {
     display: inline-flex;
     align-items: center;
@@ -309,7 +320,7 @@ footer a:hover {
     }
 
     #book-addition,
-    #book-list {
+    #books-list {
         grid-column: 1;
     }
 
