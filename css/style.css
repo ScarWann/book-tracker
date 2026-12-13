@@ -96,6 +96,16 @@ section h2 {
     padding-bottom: 0.5rem;
 }
 
+#api-status {
+    margin: 0;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+#api-status.error {
+    color: #B71C1C;
+}
+
 #book-addition label {
     display: block;
     margin-bottom: 6px;
@@ -132,6 +142,33 @@ section h2 {
 
 #book-addition button:hover {
     background-color: var(--primary-hover);
+}
+
+#reload-books-btn {
+    padding: 0.5rem 1rem;
+    background-color: var(--primary);
+    color: var(--text-light);
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#reload-books-btn:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+}
+
+#reload-books-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.api-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
 }
 
 .cards {

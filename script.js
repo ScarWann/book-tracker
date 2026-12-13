@@ -4,6 +4,11 @@ const books = [
     { title: 'Книга 3', author: 'Автор 3', pages: 180, finished: false }
 ];
 
+const API_URL = 'https://openlibrary.org/search.json?q=atlas+shrugged&limit=10';
+
+const reloadBtn = document.querySelector('#reload-books-btn');
+const apiStatusEl = document.querySelector('#api-status');
+
 const listContainer = document.querySelector('#books-list .cards');
 const booksCountEl = document.querySelector('#books-count');
 const form = document.querySelector('#add-book-form');
@@ -24,7 +29,7 @@ function renderBooks(bookList) {
     bookList.forEach((book, index) => {
         const article = document.createElement('article');
         article.classList.add('card');
-        article.setAttribute('data-pages', book.pages);
+        article.setAttribute('data-pages', book.pages || 0);
         article.dataset.index = index;
 
         if (!book.finished) {
@@ -35,7 +40,7 @@ function renderBooks(bookList) {
         titleEl.textContent = book.title;
 
         const authorEl = document.createElement('p');
-        authorEl.textContent = book.author;
+        authorEl.textContent = book.year ? `${book.author} (${book.year})` : book.author;
 
         const statusSelect = document.createElement('select');
         statusSelect.classList.add('card-status-select');
@@ -50,6 +55,54 @@ function renderBooks(bookList) {
 
     updateCounter();
 }
+
+// Завантажує список книг із Open Library Search API (https://openlibrary.org/dev/docs/api/search)
+async function loadData(url = API_URL) {
+    reloadBtn.disabled = true;
+    apiStatusEl.classList.remove('error');
+    apiStatusEl.textContent = 'Завантаження...';
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error(`Помилка HTTP: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log(data);
+
+        if (!data.docs || data.docs.length === 0) {
+            books.length = 0;
+            renderBooks(books);
+            apiStatusEl.classList.add('error');
+            apiStatusEl.textContent = 'За запитом нічого не знайдено';
+            return;
+        }
+
+        const mappedBooks = data.docs.map(doc => ({
+            title: doc.title,
+            author: doc.author_name ? doc.author_name.join(', ') : 'Невідомий автор',
+            year: doc.first_publish_year || '',
+            pages: doc.number_of_pages_median || 0,
+            finished: false
+        }));
+
+        books.length = 0;
+        books.push(...mappedBooks);
+        renderBooks(books);
+        apiStatusEl.textContent = '';
+    } catch (error) {
+        console.error('Не вдалося завантажити книги:', error);
+        apiStatusEl.classList.add('error');
+        apiStatusEl.textContent = 'Не вдалося завантажити дані. Перевірте підключення до мережі та спробуйте ще раз.';
+    } finally {
+        reloadBtn.disabled = false;
+    }
+}
+
+reloadBtn.addEventListener('click', () => loadData());
+loadData();
 
 renderBooks(books);
 
