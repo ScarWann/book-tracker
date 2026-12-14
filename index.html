@@ -27,11 +27,15 @@
                     <label for="author-input">Автор</label>
                     <input type="text" id="author-input" v-model.trim="newBook.author" @input="validateAuthor" placeholder="Введіть автора..." pattern="[^0-9]+" required>
 
-                    <label for="pages-input">Кількість сторінок</label>
-                    <input type="number" id="pages-input" v-model.number="newBook.pages" min="1" placeholder="Наприклад, 250" required>
+                    <label for="pages-input">Всього сторінок</label>
+                    <input type="number" id="pages-input" v-model.number="newBook.pages" min="1" placeholder="Наприклад, 300" required>
+
+                    <label for="current-page-input">Прочитано сторінок</label>
+                    <input type="number" id="current-page-input" v-model.number="newBook.currentPage" min="0" :max="newBook.pages || undefined" placeholder="0">
 
                     <label for="status-select">Статус</label>
                     <select id="status-select" v-model="newBook.status">
+                        <option value="planned">В планах</option>
                         <option value="reading">Читаю</option>
                         <option value="read">Прочитано</option>
                     </select>
@@ -50,14 +54,18 @@
                 
                 <div class="cards">
                     <book-row
-                        v-for="book in books"
+                        v-for="book in filteredBooks"
                         :key="book.id"
                         :id="book.id"
                         :title="book.title"
                         :author="book.author"
-                        :pages="book.pages"
                         :status="book.status"
+                        :rating="book.rating"
+                        :pages="book.pages"
+                        :current-page="book.currentPage"
                         @toggle-status="toggleStatus"
+                        @update-progress="updateProgress"
+                        @delete-book="removeBook"
                     ></book-row>
                 </div>
             </section>
@@ -65,7 +73,13 @@
             <aside id="book-stats">
                 <h2>Статистика читання</h2>
                 <p id="books-count">Всього книг: {{ books.length }} | Прочитано: {{ finishedCount }}</p>
-                <p>Середня кількість сторінок на день: <strong>{{ averagePagesPerDay }}</strong></p>
+                <p>Середня оцінка: <strong>{{ averageRating }}</strong></p>
+                <div class="overall-progress">
+                    <p>Загальний прогрес: сторінка {{ totalPagesRead }} із {{ totalPagesAll }}</p>
+                    <div class="progress-track">
+                        <div class="progress-fill" :style="{ width: overallProgressPercent + '%' }"></div>
+                    </div>
+                </div>
             </aside>
         </main>
 

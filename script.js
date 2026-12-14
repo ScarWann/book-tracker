@@ -6,9 +6,9 @@ const DB_VERSION = 1;
 const STORE_NAME = 'books';
 
 const DEFAULT_BOOKS = [
-    { id: 1, title: 'Король у жовтому', author: 'Роберт Чемберс', status: 'read', rating: 5 },
-    { id: 2, title: 'Книга 2', author: 'Автор 2', status: 'reading', rating: 4 },
-    { id: 3, title: 'Книга 3', author: 'Автор 3', status: 'planned', rating: 0 }
+    { id: 1, title: 'Король у жовтому', author: 'Роберт Чемберс', status: 'read', rating: 5, pages: 256, currentPage: 256 },
+    { id: 2, title: 'Книга 2', author: 'Автор 2', status: 'reading', rating: 4, pages: 320, currentPage: 145 },
+    { id: 3, title: 'Книга 3', author: 'Автор 3', status: 'planned', rating: 0, pages: 180, currentPage: 0 }
 ];
 
 // Зберігає масив книг у localStorage
@@ -104,9 +104,11 @@ const BookRow = {
         title: { type: String, required: true },
         author: { type: String, required: true },
         status: { type: String, required: true },
-        rating: { type: Number, default: 0 }
+        rating: { type: Number, default: 0 },
+        pages: { type: Number, default: 0 },
+        currentPage: { type: Number, default: 0 }
     },
-    emits: ['toggle-status', 'delete-book'],
+    emits: ['toggle-status', 'update-progress', 'delete-book'],
     computed: {
         statusLabel() {
             if (this.status === 'read') return 'Прочитано';
@@ -117,6 +119,11 @@ const BookRow = {
             if (this.status === 'read') return 'status-read';
             if (this.status === 'reading') return 'status-reading';
             return 'status-planned';
+        },
+        // Обчислює відсоток прочитаних сторінок для ширини CSS-смуги прогресу
+        progressPercent() {
+            if (!this.pages || this.pages <= 0) return 0;
+            return Math.min(100, Math.round((this.currentPage / this.pages) * 100));
         }
     },
     template: `
@@ -124,6 +131,30 @@ const BookRow = {
             <h3>{{ title }}</h3>
             <p>{{ author }}</p>
             <p v-if="rating > 0">Оцінка: {{ rating }} / 5</p>
+
+            <div v-if="pages > 0" class="book-progress">
+                <div class="progress-label">
+                    <span>сторінка {{ currentPage }} із {{ pages }}</span>
+                    <div>
+                        <button
+                            type="button"
+                            class="page-step-btn"
+                            :disabled="currentPage <= 0"
+                            @click="$emit('update-progress', { id, delta: -10 })"
+                        >-10</button>
+                        <button
+                            type="button"
+                            class="page-step-btn"
+                            :disabled="currentPage >= pages"
+                            @click="$emit('update-progress', { id, delta: 10 })"
+                        >+10</button>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+                </div>
+            </div>
+
             <div class="card-actions">
                 <button
                     type="button"
@@ -155,6 +186,8 @@ const app = Vue.createApp({
             newBook: {
                 title: '',
                 author: '',
+                pages: 100,
+                currentPage: 0,
                 status: 'planned',
                 rating: 0
             },
@@ -178,6 +211,16 @@ const app = Vue.createApp({
             if (rated.length === 0) return '—';
             const sum = rated.reduce((acc, book) => acc + Number(book.rating), 0);
             return (sum / rated.length).toFixed(1);
+        },
+        totalPagesRead() {
+            return this.books.reduce((sum, book) => sum + (Number(book.currentPage) || 0), 0);
+        },
+        totalPagesAll() {
+            return this.books.reduce((sum, book) => sum + (Number(book.pages) || 0), 0);
+        },
+        overallProgressPercent() {
+            if (this.totalPagesAll <= 0) return 0;
+            return Math.min(100, Math.round((this.totalPagesRead / this.totalPagesAll) * 100));
         }
     },
     methods: {
@@ -218,13 +261,41 @@ const app = Vue.createApp({
                 this.books = fallback.length > 0 ? fallback : [...DEFAULT_BOOKS];
             }
         },
+        async updateProgress({ id, delta }) {
+            const current = this.books.find(item => item.id === id);
+            if (!current || !current.pages) return;
+
+            const nextPage = Math.max(0, Math.min(current.pages, (current.currentPage || 0) + delta));
+            let nextStatus = current.status;
+            if (nextPage === current.pages) {
+                nextStatus = 'read';
+            } else if (nextPage > 0 && current.status === 'planned') {
+                nextStatus = 'reading';
+            }
+
+            const updatedBook = { ...current, currentPage: nextPage, status: nextStatus };
+
+            try {
+                await updateItem(updatedBook);
+                await this.syncFromDB();
+            } catch (error) {
+                console.error('Помилка оновлення прогресу:', error);
+                current.currentPage = nextPage;
+                current.status = nextStatus;
+                saveToLocalStorage(this.books);
+            }
+        },
         async toggleStatus(id) {
             const order = ['planned', 'reading', 'read'];
             const current = this.books.find(item => item.id === id);
             if (!current) return;
 
             const nextStatus = order[(order.indexOf(current.status) + 1) % order.length];
-            const updatedBook = { ...current, status: nextStatus };
+            const nextPage = nextStatus === 'read'
+                ? (current.pages || 0)
+                : (nextStatus === 'planned' ? 0 : (current.currentPage || 0));
+
+            const updatedBook = { ...current, status: nextStatus, currentPage: nextPage };
 
             try {
                 await updateItem(updatedBook);
@@ -232,6 +303,7 @@ const app = Vue.createApp({
             } catch (error) {
                 console.error('Помилка оновлення статусу в IndexedDB:', error);
                 current.status = nextStatus;
+                current.currentPage = nextPage;
                 saveToLocalStorage(this.books);
             }
         },
@@ -254,10 +326,18 @@ const app = Vue.createApp({
             }
         },
         async addBook() {
+            const pages = Math.max(1, Number(this.newBook.pages) || 1);
+            const rawCurrent = Number(this.newBook.currentPage) || 0;
+            const currentPage = this.newBook.status === 'read'
+                ? pages
+                : Math.min(pages, Math.max(0, rawCurrent));
+
             const book = {
                 id: Date.now(),
                 title: this.newBook.title,
                 author: this.newBook.author,
+                pages,
+                currentPage,
                 status: this.newBook.status,
                 rating: Number(this.newBook.rating) || 0
             };
@@ -271,7 +351,7 @@ const app = Vue.createApp({
                 saveToLocalStorage(this.books);
             }
 
-            this.newBook = { title: '', author: '', status: 'planned', rating: 0 };
+            this.newBook = { title: '', author: '', pages: 100, currentPage: 0, status: 'planned', rating: 0 };
         },
         async loadData() {
             this.isLoading = true;
@@ -295,6 +375,8 @@ const app = Vue.createApp({
                     id: doc.key || `${Date.now()}-${index}`,
                     title: doc.title,
                     author: doc.author_name ? doc.author_name.join(', ') : 'Невідомий автор',
+                    pages: Number(doc.number_of_pages_median) || 200,
+                    currentPage: 0,
                     status: 'planned',
                     rating: 0
                 }));
